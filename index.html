@@ -1,0 +1,212 @@
+<!doctype html><html lang="he" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>חיפוש חפצים · ארכיון פרדריק ברנר</title>
+<style>
+:root{--bg:#fff;--fg:#151515;--mute:#6b6862;--line:#e3e0d9;--hover:#f0eee8;--accent:#c4512f;--link:#2a5db0;--ok:#2a7;--dark:#111}
+*{box-sizing:border-box}
+body{margin:0;font:13px/1.45 system-ui,-apple-system,"Segoe UI",Arial,sans-serif;color:var(--fg);background:var(--bg)}
+header{position:sticky;top:0;background:var(--bg);border-bottom:1px solid var(--line);padding:10px 16px;display:flex;gap:10px;align-items:center;z-index:3;flex-wrap:wrap}
+header b{font-weight:600;font-size:14px}
+#q{font:inherit;font-size:15px;padding:8px 12px;border:1px solid #999;border-radius:4px;width:min(340px,100%);direction:ltr;text-align:left}
+button,.btn{font:inherit;padding:6px 12px;border:1px solid #bbb;background:var(--bg);color:var(--fg);border-radius:4px;cursor:pointer;text-decoration:none;display:inline-block}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(--link);outline-offset:2px}
+#go{background:var(--dark);color:#fff;border-color:var(--dark)}
+.s{color:var(--mute)} label{display:flex;gap:6px;align-items:center}
+.wrap{display:flex;align-items:flex-start}
+aside{width:220px;flex:none;position:sticky;top:58px;max-height:calc(100vh - 58px);overflow:auto;border-left:1px solid var(--line);padding:10px 12px}
+aside input{width:100%;font:inherit;padding:5px 7px;margin-bottom:8px;direction:ltr;border:1px solid #bbb;border-radius:3px}
+aside a{display:flex;justify-content:space-between;gap:6px;color:var(--fg);text-decoration:none;padding:2px 4px;direction:ltr;border-radius:3px}
+aside a:hover,aside a.on{background:var(--hover)} aside a i{color:#999;font-style:normal;font-variant-numeric:tabular-nums} aside h4{margin:12px 0 4px;font-size:12px;font-weight:600;color:#444;border-bottom:1px solid var(--line);padding-bottom:2px}
+#tagbtn{display:none}
+main{flex:1;min-width:0}
+#info{padding:12px 16px 0;color:#444;max-width:900px}
+#info small{display:block;color:var(--mute);margin-top:3px}
+.g{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:16px;padding:16px;align-items:start}
+.c{color:var(--mute);font-size:11px;position:relative;min-width:0;overflow-wrap:anywhere}
+.c>input{position:absolute;top:6px;right:6px;width:20px;height:20px;z-index:1;cursor:pointer}
+.f{background:var(--dark);aspect-ratio:4/3;display:flex;align-items:center;justify-content:center;overflow:hidden;cursor:zoom-in}
+.f img{width:100%;height:100%;object-fit:contain;display:block}
+.c:has(input:checked) .f,.c:has(input:checked) .z{outline:4px solid var(--ok);outline-offset:-4px}
+body.only .c:not(:has(input:checked)){display:none}
+.c span{display:block;direction:ltr;text-align:left}
+.c .tg{color:#a0522d} .c .tg a{color:inherit;cursor:pointer;text-decoration:none} .c .tg a:hover{text-decoration:underline}
+.c .lk{color:var(--link);cursor:pointer} .c .sc{color:var(--accent)}
+#more{display:block;margin:0 auto 30px}
+.z{background:var(--dark);aspect-ratio:4/3;cursor:zoom-in} .z canvas{width:100%;height:100%;display:block}
+.fb{position:relative;width:45%;margin-top:6px;cursor:zoom-in} .fb img{width:100%;display:block} .fb i{position:absolute;border:2px solid var(--accent);pointer-events:none}
+.err{color:#b33;padding:16px}
+.sub{grid-column:1/-1;color:#444;font-weight:600;border-top:1px solid var(--line);padding-top:10px;margin-top:4px}
+/* large view */
+#lb{position:fixed;inset:0;background:rgba(0,0,0,.92);display:none;z-index:9;flex-direction:column}
+#lb.on{display:flex}
+#lbbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:10px 14px;color:#ddd}
+#lbbar button,#lbbar a{background:#222;color:#eee;border-color:#444}
+#lbbar button.on{background:#e8e2d4;color:#111}
+#lbbar button:disabled{opacity:.45;cursor:default}
+#lbnote{font-size:12px;color:#bbb;flex:1;min-width:200px}
+#lbx{margin-inline-start:auto}
+#lbstage{flex:1;min-height:0;overflow:auto;display:flex;align-items:flex-start;justify-content:center;cursor:zoom-in}
+#lbstage img{max-width:96vw;max-height:calc(100vh - 120px);display:block;margin:auto}
+#lbstage.full{cursor:zoom-out} #lbstage.full img{max-width:none;max-height:none}
+#lbcap{color:#ccc;direction:ltr;text-align:center;padding:6px 14px 12px;font-size:12px}
+#rule{font-size:11px;color:#9a9a9a}
+@media (max-width:760px){
+  .wrap{display:block} aside{position:static;width:auto;max-height:45vh;border-left:0;border-bottom:1px solid var(--line);display:none}
+  body.tags aside{display:block} #tagbtn{display:inline-block}
+  .g{grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;padding:10px}
+  header{position:static}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head><body>
+<header><b>חיפוש חפצים בארכיון פרדריק ברנר</b>
+<input id="q" list="wl" placeholder="type an object in English: candlestick, plate, bicycle…" autocomplete="off"><datalist id="wl"></datalist>
+<button id="go">חיפוש</button><button id="tagbtn">תגיות</button>
+<span class="s" id="cnt">טוען…</span>
+<b id="n">0 נבחרו</b><label><input type="checkbox" id="only"> רק הנבחרות</label>
+<button id="cp">העתקת המספרים שנבחרו</button><button id="clr">ניקוי</button></header>
+<div class="wrap">
+<aside><input id="tf" placeholder="filter tags…"><div id="tags"></div></aside>
+<main><div id="info">אפשר להקליד חפץ באנגלית או בעברית (צלחת, כוס, פמוט, bicycle, sewing machine), או לבחור תגית מהרשימה. בדפי התגיות מופיעות קודם התמונות שבהן הגלאי מצא את החפץ, עם חיתוך מוגדל שלו. ליד כל תמונה: "עוד כמו זו".</div>
+<div class="g" id="g"></div><button id="more" hidden>עוד תוצאות</button></main></div>
+<div id="lb" role="dialog" aria-label="תצוגה גדולה">
+ <div id="lbbar">
+  <button id="enh" title="הגדלה וחידוד מתמטיים בלבד, בלי בינה מלאכותית">הגדלה וחידוד</button>
+  <button id="cmp" disabled>לפני / אחרי</button>
+  <a id="dlo" class="btn" target="_blank" rel="noreferrer">המקור המלא</a>
+  <a id="dle" class="btn" hidden download>שמירת התמונה המשופרת</a>
+  <span id="lbnote"></span>
+  <button id="lbx">סגירה ✕</button>
+ </div>
+ <div id="lbstage"><img id="lbimg" alt=""></div>
+ <div id="lbcap"></div>
+</div>
+<script>
+const B='https://gradim.fh-potsdam.de/omeka-s/files', small=id=>`${B}/small/${id}.jpg`, large=id=>`${B}/large/${id}.jpg`, orig=id=>`${B}/original/${id}.jpg`;
+const $=id=>document.getElementById(id), g=$('g'), K='brennersel';
+let sel=new Set(); try{sel=new Set(JSON.parse(localStorage.getItem(K)||'[]'))}catch(e){}
+let P=null, TAGS=[], WORDS=[], WI=new Map(), cur=null, list=[], off=0;
+const HE={'פמוט':'candlestick','מפתח':'key','מפתחות':'key','מנעול':'padlock','ידית':'door handle','כספת':'safe','טלפון נייד':'mobile phone','שואב אבק':'vacuum cleaner','מכונת כביסה':'washing machine','כביסה':'laundry','מגרפה':'rake','גרזן':'axe','מריצה':'wheelbarrow','חבית':'barrel','דלי':'bucket','מטאטא':'broom','סכין':'knife','מזלג':'fork','כפית':'spoon','כף':'spoon','מספריים':'scissors','פטיש':'hammer','מסור':'saw','נול':'loom','סולם':'ladder','מאזניים':'scale','מגהץ':'iron','מנורה':'lamp','נברשת':'chandelier','כיסא':'chair','כסא':'chair','כורסה':'armchair','ספה':'sofa','שולחן':'table','מיטה':'bed','ארון':'cabinet','מדף':'shelf','שעון':'clock','שעון יד':'wristwatch','מראה':'mirror','טלוויזיה':'television','רדיו':'radio','טלפון':'telephone','מכונת תפירה':'sewing machine','מכונת כתיבה':'typewriter','פסנתר':'piano','כינור':'violin','גיטרה':'guitar','תוף':'drum','ספר':'book','ספרים':'book','תכשיטים':'jewelry','שרשרת':'necklace','עגילים':'earring','עגיל':'earring','צמיד':'bracelet','טבעת':'ring','כובע':'hat','כיפה':'kippah','טלית':'tallit','תפילין':'tefillin','ספר תורה':'torah scroll','חנוכייה':'hanukkah menorah','מנורה של חנוכה':'hanukkah menorah','שופר':'shofar','מזוזה':'mezuzah','בית קברות':'cemetery','מצבה':'gravestone','בית כנסת':'synagogue','כלה':'bride','חתונה':'wedding','אופניים':'bicycle','מכונית':'car','אוטו':'car','אוטובוס':'bus','רכבת':'train','סוס':'horse','חמור':'donkey','גמל':'camel','כלב':'dog','חתול':'cat','ציפור':'bird','סירה':'boat','אונייה':'ship','מטוס':'airplane','בובה':'doll','צעצוע':'toy','מצלמה':'camera','מפה':'map','דגל':'flag','עיתון':'newspaper','כסף':'money','לחם':'bread','חלה':'challah','מצה':'matzah','עוגה':'cake','פירות':'fruit','שוק':'market','חנות':'shop','קומקום':'kettle','סמובר':'samovar','כוס':'cup','כוסות':'cup','ספל':'mug','כוס יין':'wine glass','בקבוק':'bottle','בקבוקים':'bottle','צלחת':'plate','צלחות':'plate','קערה':'bowl','סיר':'pot','מגש':'tray','סל':'basket','מזוודה':'suitcase','תיק':'bag','רובה':'rifle','חייל':'soldier','חיילים':'soldier','מדים':'uniform','משקפיים':'eyeglasses','סיגריה':'cigarette','מקטרת':'pipe','מטרייה':'umbrella','מטריה':'umbrella','תמונה ממוסגרת':'photograph','ציור':'painting','פסל':'statue','וילון':'curtain','שטיח':'carpet','כרית':'pillow','שמיכה':'blanket','מפת שולחן':'tablecloth','עציץ':'plant','פרחים':'flowers','אגרטל':'vase','נר':'candle','נרות':'candle','מקרר':'refrigerator','תנור':'oven','כיור':'sink','אמבטיה':'bathtub','חלון':'window','דלת':'door','מדרגות':'stairs','גדר':'fence','עץ':'tree','ים':'sea','הר':'mountain','ילד':'child','תינוק':'baby','עגלת תינוק':'baby carriage','זקן':'beard','מטפחת':'headscarf','צעיף':'scarf','נעליים':'shoes','מעיל':'coat','חליפה':'suit','עניבה':'tie','שמלה':'dress'};
+function esc(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
+function upd(){$('n').textContent=sel.size+' נבחרו';try{localStorage.setItem(K,JSON.stringify([...sel]))}catch(e){}}
+const J={}; async function get(u){if(!J[u])J[u]=fetch(u).then(r=>{if(!r.ok)throw new Error(r.status);return r.json()});return J[u]}
+function title(r){return P.titles[P.t[r]]}
+function rowTags(r){return P.tags[r].map(k=>TAGS.byK[k]).filter(Boolean)}
+function cell(r,k){
+  const id=P.ids[r], d=document.createElement('div');d.className='c';
+  d.innerHTML=`<input type="checkbox" aria-label="בחירה"${sel.has(id)?' checked':''}><div class="f"><img loading="lazy" referrerpolicy="no-referrer" src="${small(id)}" alt=""></div>
+  <span>${k}. ${esc(title(r))}${P.d[r]?' ('+esc(P.d[r])+')':''}</span><span class="tg">${rowTags(r).map(t=>`<a data-t="${esc(t)}">${esc(t)}</a>`).join(' · ')}</span>
+  <span class="lk">עוד כמו זו ←</span>`;
+  bindCell(d,r);d.querySelectorAll('.tg a').forEach(a=>a.onclick=()=>go({tag:a.dataset.t}));return d}
+function bindCell(d,r){const id=P.ids[r], b=d.querySelector('input');b.onchange=()=>{b.checked?sel.add(id):sel.delete(id);upd()};
+  d.querySelectorAll('.f,.z,.fb').forEach(e=>e.onclick=()=>openLB(r));d.querySelector('.lk').onclick=()=>go({sim:id})}
+function cropCanvas(src,b,cv){const im=new Image();im.referrerPolicy='no-referrer';im.crossOrigin='anonymous';im.onload=()=>{const W=im.naturalWidth,H=im.naturalHeight;let [x,y,w,h]=b;let s=Math.max(w*W,h*H)*1.9+12;const cx=(x+w/2)*W,cy=(y+h/2)*H;let sw=Math.min(W,s*4/3),sh=Math.min(H,s);let l=Math.min(Math.max(cx-sw/2,0),W-sw),t=Math.min(Math.max(cy-sh/2,0),H-sh);cv.width=640;cv.height=480;const c=cv.getContext('2d');c.fillStyle='#111';c.fillRect(0,0,640,480);c.imageSmoothingQuality='high';const k=Math.min(640/sw,480/sh);c.drawImage(im,l,t,sw,sh,(640-sw*k)/2,(480-sh*k)/2,sw*k,sh*k)};im.src=src}
+function dcell(r,k,sc,b){
+  const id=P.ids[r], d=document.createElement('div');d.className='c';
+  d.innerHTML=`<input type="checkbox" aria-label="בחירה"${sel.has(id)?' checked':''}><div class="z"><canvas></canvas></div><div class="fb"><img loading="lazy" referrerpolicy="no-referrer" src="${small(id)}" alt=""><i style="left:${b[0]*100}%;top:${b[1]*100}%;width:${b[2]*100}%;height:${b[3]*100}%"></i></div>
+  <span>${k}. ${esc(title(r))}${P.d[r]?' ('+esc(P.d[r])+')':''}</span><span class="sc">גלאי: ${sc.toFixed(2)}</span><span class="lk">עוד כמו זו ←</span>`;
+  const cv=d.querySelector('canvas'), io=new IntersectionObserver(es=>{if(es[0].isIntersecting){io.disconnect();cropCanvas(large(id),b,cv)}},{rootMargin:'600px'});io.observe(cv);
+  bindCell(d,r);return d}
+function show(more){const N=60, part=list.slice(off,off+N);
+  part.forEach((x,j)=>{if(x.sub){const h=document.createElement('div');h.className='sub';h.textContent=x.sub;g.append(h);return}g.append(x.b?dcell(x.r,x.k,x.s,x.b):cell(x.r,x.k))});
+  off+=part.length;$('more').hidden=off>=list.length}
+function norm(v){return v.trim().toLowerCase().replace(/^(a|an|the)\s+/,'').replace(/\s+/g,' ')}
+function lookup(w){for(const c of [w,w.replace(/ies$/,'y'),w.replace(/es$/,''),w.replace(/s$/,''),w+'s'])if(WI.has(c))return c;return null}
+async function wordRows(w){const i=WI.get(w);const s=await get(`data/q/${i%64}.json`);return s[w]||[]}
+function textRows(v){const words=v.split(' ').filter(x=>x.length>2);if(!words.length)return[];const out=[];
+  const T=P.titles.map(t=>t.toLowerCase());const ok=new Set();T.forEach((t,k)=>{if(words.every(w=>t.includes(w)))ok.add(k)});
+  if(!ok.size)return[];for(let r=0;r<P.ids.length&&out.length<600;r++)if(ok.has(P.t[r]))out.push(r);return out}
+async function go(q,push=true){
+  if(push){const h=q.tag?'tag='+q.tag:q.sim?'sim='+q.sim:'q='+q.q;history.pushState(null,'','#'+encodeURIComponent(h))}
+  cur=q;off=0;list=[];g.innerHTML='';window.scrollTo(0,0);document.body.classList.remove('tags');
+  document.querySelectorAll('aside a').forEach(a=>a.classList.toggle('on',a.dataset.t===q.tag));
+  try{
+  if(q.tag){const t=TAGS.find(x=>x[0]===q.tag);if(!t)throw new Error('אין תגית כזו');$('q').value=q.tag;
+    const L=await get(`data/tag/${t[3]}.json`);let nd=0;list=L.map((x,j)=>{if(x[2])nd++;return{r:x[0],k:j+1,s:x[1],b:x[2]}});
+    $('info').innerHTML=`תגית: <b>${esc(q.tag)}</b> · ${t[1].toLocaleString()} תמונות`+`<small>${nd?`${nd.toLocaleString()} תמונות שבהן הגלאי סימן את החפץ מופיעות קודם, עם חיתוך מוגדל. `:''}הגלאי עבר על ${P.checked.toLocaleString()} מתוך ${P.ids.length.toLocaleString()} תמונות.</small>`}
+  else if(q.sim){const r=P.ids.indexOf(q.sim);if(r<0)throw new Error('התמונה לא נמצאה');const S=await get(`data/sim/${Math.floor(r/1000)}.json`);
+    list=[{r,k:'★'},...S[r%1000].map((x,j)=>({r:x,k:j+1}))];$('info').innerHTML=`תמונות דומות ל: <b>${esc(title(r))}</b>`}
+  else{let v=q.q.trim(),he='';if(/[֐-׿]/.test(v)){he=v;v=HE[v.trim()]||HE[v.trim().replace(/^ה/,'')]||v}$('q').value=q.q;v=norm(v);
+    const w=lookup(v);let rows=[],how='';
+    if(w){rows=await wordRows(w);how=w!==v?` (חיפשתי "${w}")`:''}
+    else{const parts=v.split(' ');const known=[];for(let i=0;i<parts.length;i++){const two=i+1<parts.length&&lookup(parts[i]+' '+parts[i+1]);if(two){known.push(two);i++}else{const one=lookup(parts[i]);if(one)known.push(one)}}
+      if(known.length){const sc=new Map();for(const k of known){(await wordRows(k)).forEach((r,j)=>sc.set(r,(sc.get(r)||0)+1-j/400))}
+        rows=[...sc.entries()].sort((a,b)=>b[1]-a[1]).map(x=>x[0]);how=` (שילוב של: ${known.join(' + ')})`}}
+    const seen=new Set(rows);list=rows.map((r,j)=>({r,k:j+1}));
+    const tr=textRows(v).filter(r=>!seen.has(r));if(tr.length){list.push({sub:`תמונות שבכותרת שלהן מופיע "${v}"`});tr.forEach((r,j)=>list.push({r,k:j+1}))}
+    $('info').innerHTML=`חיפוש: <b>${esc(q.q)}</b>${he&&!how?' ('+esc(v)+')':''}${esc(how)}`+(list.length?'':`<small>לא נמצאו תוצאות. נסו מילה אחרת באנגלית, או בחרו תגית מהרשימה.</small>`)+(w||!rows.length?'':`<small>החיפוש המדויק עובד על ${WORDS.length.toLocaleString()} מילים (ההצעות שנפתחות בזמן ההקלדה). ביטוי חופשי מחולק למילים שמוכרות לו.</small>`)}
+  show()}catch(e){g.innerHTML=`<div class="err">משהו לא נטען (${esc(e.message)}). נסו לרענן את הדף.</div>`}}
+function route(){const h=decodeURIComponent(location.hash.slice(1));const m=h.match(/^(tag|sim|q)=(.+)$/);if(m)go({[m[1]]:m[2]},false)}
+// ---------- large view + safe enhancement ----------
+// RULE for "upscale + sharpen": only fixed math filters (Lanczos resampling + unsharp mask on brightness).
+// No AI and no generative step: nothing is added, removed, redrawn or moved. Faces, bodies, hands and every
+// other detail stay exactly as photographed; the filter only changes pixel size and local edge contrast.
+const lb=$('lb'), li=$('lbimg'); let lbr=-1, srcBest=null, enhURL=null, showEnh=false;
+function note(h){$('lbnote').innerHTML=h}
+function openLB(r){lbr=r;const id=P.ids[r];lb.classList.add('on');showEnh=false;if(enhURL){URL.revokeObjectURL(enhURL);enhURL=null}
+  $('enh').disabled=false;$('enh').textContent='הגדלה וחידוד';$('cmp').disabled=true;$('cmp').classList.remove('on');$('dle').hidden=true;$('lbstage').classList.remove('full');
+  $('lbcap').textContent=`${id} · ${title(r)}${P.d[r]?' · '+P.d[r]:''}`;$('dlo').href=orig(id);
+  li.crossOrigin='anonymous';li.referrerPolicy='no-referrer';srcBest=large(id);li.src=large(id);note('טוען את המקור המלא…');
+  li.onerror=()=>{if(lbr===r){note('שרת הארכיון לא זמין כרגע (אם יש VPN דלוק, כדאי לכבות אותו).')}};
+  const full=new Image();full.crossOrigin='anonymous';full.referrerPolicy='no-referrer';
+  full.onload=()=>{if(lbr===r&&!enhURL){srcBest=full.src;li.src=full.src;note(`מקור מלא · ${full.naturalWidth}×${full.naturalHeight}`)}};
+  full.onerror=()=>{if(lbr===r)note('תצוגה גדולה מהארכיון (1400px)')};full.src=orig(id)}
+function closeLB(){lb.classList.remove('on');lbr=-1;li.removeAttribute('src')}
+$('lbx').onclick=closeLB;document.addEventListener('keydown',e=>{if(e.key==='Escape'&&lb.classList.contains('on'))closeLB()});
+$('lbstage').onclick=e=>{if(e.target===li)$('lbstage').classList.toggle('full');else closeLB()};
+const WK=`
+function lanczos(x){if(x===0)return 1;if(x<=-3||x>=3)return 0;const p=Math.PI*x;return 3*Math.sin(p)*Math.sin(p/3)/(p*p)}
+function resize1(src,w,h,nw,ch){ // horizontal pass: (w,h)->(nw,h), ch channels, Float32
+  const out=new Float32Array(nw*h*ch),sc=w/nw,sup=Math.max(1,sc)*3;
+  for(let x=0;x<nw;x++){const c=(x+.5)*sc-.5,a=Math.max(0,Math.ceil(c-sup)),b=Math.min(w-1,Math.floor(c+sup));const wt=[];let s=0;
+    for(let i=a;i<=b;i++){const v=lanczos((i-c)/Math.max(1,sc));wt.push(v);s+=v}
+    for(let y=0;y<h;y++){const ro=y*w*ch,o=(y*nw+x)*ch;for(let k=0;k<ch;k++){let v=0;for(let i=a;i<=b;i++)v+=src[ro+i*ch+k]*wt[i-a];out[o+k]=v/s}}}
+  return out}
+function transpose(src,w,h,ch){const o=new Float32Array(w*h*ch);for(let y=0;y<h;y++)for(let x=0;x<w;x++)for(let k=0;k<ch;k++)o[(x*h+y)*ch+k]=src[(y*w+x)*ch+k];return o}
+function blur(Y,w,h,sig){const r=Math.ceil(sig*3),k=[];let s=0;for(let i=-r;i<=r;i++){const v=Math.exp(-i*i/(2*sig*sig));k.push(v);s+=v}k.forEach((v,i)=>k[i]=v/s);
+  const t=new Float32Array(w*h),o=new Float32Array(w*h);
+  for(let y=0;y<h;y++)for(let x=0;x<w;x++){let v=0;for(let i=-r;i<=r;i++){const xx=Math.min(w-1,Math.max(0,x+i));v+=Y[y*w+xx]*k[i+r]}t[y*w+x]=v}
+  for(let y=0;y<h;y++)for(let x=0;x<w;x++){let v=0;for(let i=-r;i<=r;i++){const yy=Math.min(h-1,Math.max(0,y+i));v+=t[yy*w+x]*k[i+r]}o[y*w+x]=v}
+  return o}
+onmessage=e=>{const {data,w,h,nw,nh,sig,amt}=e.data;let f=new Float32Array(w*h*3);for(let i=0,j=0;i<w*h*4;i+=4,j+=3){f[j]=data[i];f[j+1]=data[i+1];f[j+2]=data[i+2]}
+  postMessage({p:.1});
+  if(nw!==w||nh!==h){f=resize1(f,w,h,nw,3);postMessage({p:.35});f=transpose(f,nw,h,3);f=resize1(f,h,nw,nh,3);f=transpose(f,nh,nw,3)}
+  postMessage({p:.6});
+  const n=nw*nh,Y=new Float32Array(n);for(let i=0;i<n;i++)Y[i]=.299*f[i*3]+.587*f[i*3+1]+.114*f[i*3+2];
+  const bl=blur(Y,nw,nh,sig);postMessage({p:.85});
+  const out=new Uint8ClampedArray(n*4);
+  for(let i=0;i<n;i++){let d=Y[i]-bl[i];const ad=Math.abs(d);d=ad<2?0:ad<6?d*(ad-2)/4:d; // ignore film grain-level differences
+    const add=amt*d;out[i*4]=f[i*3]+add;out[i*4+1]=f[i*3+1]+add;out[i*4+2]=f[i*3+2]+add;out[i*4+3]=255}
+  postMessage({done:out,nw,nh},[out.buffer])}`;
+let worker=null;
+$('enh').onclick=()=>{if(lbr<0)return;const r=lbr;const im=new Image();im.crossOrigin='anonymous';im.referrerPolicy='no-referrer';
+  $('enh').disabled=true;note('מכין…');
+  im.onload=()=>{try{let w=im.naturalWidth,h=im.naturalHeight;const MAXP=16e6;
+    let scale=Math.max(w,h)<2800?Math.min(2,Math.sqrt(MAXP/(w*h))):Math.min(1,Math.sqrt(36e6/(w*h)));   // small source: up to 2x; big scan: native size (never smaller than what is shown)
+    const nw=Math.round(w*scale),nh=Math.round(h*scale);
+    const cv=document.createElement('canvas');cv.width=w;cv.height=h;const c=cv.getContext('2d');c.drawImage(im,0,0);const data=c.getImageData(0,0,w,h).data;
+    if(worker)worker.terminate();worker=new Worker(URL.createObjectURL(new Blob([WK],{type:'text/javascript'})));
+    worker.onmessage=e=>{if(lbr!==r)return;if(e.data.p!==undefined){note(`משפר… ${Math.round(e.data.p*100)}%`);return}
+      const o=document.createElement('canvas');o.width=e.data.nw;o.height=e.data.nh;o.getContext('2d').putImageData(new ImageData(e.data.done,e.data.nw,e.data.nh),0,0);
+      o.toBlob(b=>{if(lbr!==r)return;enhURL=URL.createObjectURL(b);showEnh=true;li.src=enhURL;$('cmp').disabled=false;$('cmp').classList.add('on');$('enh').textContent='שופר ✓';
+        $('dle').href=enhURL;$('dle').download=P.ids[r]+'_enhanced.jpg';$('dle').hidden=false;
+        note(`${scale>1?`הוגדל פי ${scale.toFixed(1)} ל-`:''}${e.data.nw}×${e.data.nh} וחודד · <span id="rule">רק הגדלה וחידוד מתמטיים: שום פרט בתמונה לא נוסף, נמחק או שונה</span>`)},'image/jpeg',.93)};
+    worker.postMessage({data,w,h,nw,nh,sig:Math.max(1,scale*0.9),amt:0.7},[data.buffer])}catch(err){note('לא הצלחתי לשפר את התמונה הזאת ('+esc(err.message)+')');$('enh').disabled=false}};
+  im.onerror=()=>{note('שרת הארכיון לא זמין כרגע');$('enh').disabled=false};im.src=srcBest};
+$('cmp').onclick=()=>{if(!enhURL)return;showEnh=!showEnh;li.src=showEnh?enhURL:srcBest;$('cmp').classList.toggle('on',showEnh);$('cmp').textContent=showEnh?'לפני / אחרי (אחרי)':'לפני / אחרי (לפני)'};
+// ---------- start ----------
+function drawTags(){const f=$('tf').value.trim().toLowerCase();let h='',last=null;
+  for(const [t,c,cat] of TAGS){if(f&&!t.includes(f))continue;if(cat!==last){h+=`<h4>${esc(cat)}</h4>`;last=cat}h+=`<a href="#" data-t="${esc(t)}"><span>${esc(t)}</span><i>${c.toLocaleString()}</i></a>`}
+  $('tags').innerHTML=h;document.querySelectorAll('aside a').forEach(a=>a.onclick=e=>{e.preventDefault();go({tag:a.dataset.t})})}
+$('tf').oninput=drawTags;$('tagbtn').onclick=()=>document.body.classList.toggle('tags');
+function doSearch(){const v=$('q').value.trim();if(v)go({q:v})}
+$('go').onclick=doSearch;$('q').onkeydown=e=>{if(e.key==='Enter')doSearch()};
+$('more').onclick=()=>show(true);
+$('only').onchange=e=>document.body.classList.toggle('only',e.target.checked);
+$('cp').onclick=async e=>{const t=[...sel].join('\n');try{await navigator.clipboard.writeText(t);e.target.textContent='הועתק'}catch(err){prompt('',t)}};
+$('clr').onclick=()=>{sel.clear();document.querySelectorAll('.c input').forEach(b=>b.checked=false);upd()};
+window.addEventListener('hashchange',route);
+Promise.all([get('data/photos.json'),get('data/tags.json'),get('data/words.json')]).then(([p,t,w])=>{P=p;TAGS=t;TAGS.byK={};t.forEach(x=>TAGS.byK[x[3]]=x[0]);WORDS=w;w.forEach((x,i)=>WI.set(x,i));
+  $('wl').innerHTML=w.map(x=>`<option value="${esc(x)}">`).join('');
+  $('cnt').textContent=`${P.ids.length.toLocaleString()} תמונות`;drawTags();upd();if(location.hash)route()})
+ .catch(e=>{$('info').innerHTML=`<span class="err">הנתונים לא נטענו (${esc(e.message)}). נסו לרענן.</span>`});
+</script></body></html>
