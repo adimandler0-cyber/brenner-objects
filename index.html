@@ -48,6 +48,12 @@ body.only .c:not(:has(input:checked)){display:none}
 #lbstage{flex:1;min-height:0;overflow:auto;display:flex;align-items:flex-start;justify-content:center;cursor:zoom-in}
 #lbstage img{max-width:96vw;max-height:calc(100vh - 120px);display:block;margin:auto}
 #lbstage.full{cursor:zoom-out} #lbstage.full img{max-width:none;max-height:none}
+#lbwrap{position:relative;margin:auto;line-height:0}
+#lbstage.cut #lbwrap{background:repeating-conic-gradient(#3a3a3a 0 25%,#555 0 50%) 0 0/20px 20px}
+#lbstage.boxing{cursor:crosshair} #lbstage.boxing #lbwrap{touch-action:none;user-select:none}
+#lbbox{position:absolute;border:2px solid #ff8a5c;background:rgba(255,138,92,.15);pointer-events:none}
+#job{position:fixed;bottom:0;left:0;right:0;z-index:8;background:#1b1a17;color:#eee;padding:10px max(16px,env(safe-area-inset-left,0px)) calc(10px + env(safe-area-inset-bottom,0px));display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+#job button{background:#333;color:#eee;border-color:#555}
 #lbcap{color:#ccc;direction:ltr;text-align:center;padding:6px 14px 12px;font-size:12px}
 #rule{font-size:11px;color:#9a9a9a}
 @media (max-width:760px){
@@ -63,7 +69,7 @@ body.only .c:not(:has(input:checked)){display:none}
 <button id="go">חיפוש</button><button id="tagbtn">תגיות</button>
 <span class="s" id="cnt">טוען…</span>
 <b id="n">0 נבחרו</b><label><input type="checkbox" id="only"> רק הנבחרות</label>
-<button id="cp">העתקת המספרים שנבחרו</button><button id="clr">ניקוי</button></header>
+<button id="dlsel" title="מוריד את הסריקות המקוריות המלאות של התמונות שסומנו">הורדת הנבחרות</button><button id="cutsel" title="גוזר את הרקע מכל התמונות שסומנו ומוריד קבצי PNG שקופים">גזירת רקע לנבחרות</button><button id="pickdir" title="לאן לשמור את ההורדות">תיקייה: <span id="dirname">לבחור</span></button><button id="clr">ניקוי</button></header>
 <div class="wrap">
 <aside><input id="tf" placeholder="filter tags…"><div id="tags"></div></aside>
 <main><div id="info">אפשר להקליד חפץ באנגלית או בעברית (צלחת, כוס, פמוט, bicycle, sewing machine), או לבחור תגית מהרשימה. בדפי התגיות מופיעות קודם התמונות שבהן הגלאי מצא את החפץ, עם חיתוך מוגדל שלו. ליד כל תמונה: "עוד כמו זו".</div>
@@ -72,12 +78,14 @@ body.only .c:not(:has(input:checked)){display:none}
  <div id="lbbar">
   <button id="enh" title="הגדלה וחידוד מתמטיים בלבד, בלי בינה מלאכותית">הגדלה וחידוד</button>
   <button id="cmp" disabled>לפני / אחרי</button>
-  <a id="dlo" class="btn" target="_blank" rel="noreferrer">המקור המלא</a>
-  <a id="dle" class="btn" hidden download>שמירת התמונה המשופרת</a>
+  <button id="cut" title="מסיר את הרקע ומשאיר את החפץ, בלי לשנות אותו">גזירת רקע</button>
+  <button id="cutbox" hidden>סימון החפץ</button><button id="cutagain" hidden>גזירה שוב</button><button id="cutsave" hidden>הורדת הגזירה (PNG שקוף)</button>
+  <button id="dlo">הורדת המקור המלא</button>
+  <button id="dle" hidden>הורדת התמונה המשופרת</button>
   <span id="lbnote"></span>
   <button id="lbx">סגירה ✕</button>
  </div>
- <div id="lbstage"><img id="lbimg" alt=""></div>
+ <div id="lbstage"><div id="lbwrap"><img id="lbimg" alt="" draggable="false"><i id="lbbox" hidden></i></div></div>
  <div id="lbcap"></div>
 </div>
 <script>
@@ -144,7 +152,7 @@ const lb=$('lb'), li=$('lbimg'); let lbr=-1, srcBest=null, enhURL=null, showEnh=
 function note(h){$('lbnote').innerHTML=h}
 function openLB(r){lbr=r;const id=P.ids[r];lb.classList.add('on');showEnh=false;if(enhURL){URL.revokeObjectURL(enhURL);enhURL=null}
   $('enh').disabled=false;$('enh').textContent='הגדלה וחידוד';$('cmp').disabled=true;$('cmp').classList.remove('on');$('dle').hidden=true;$('lbstage').classList.remove('full');
-  $('lbcap').textContent=`${id} · ${title(r)}${P.d[r]?' · '+P.d[r]:''}`;$('dlo').href=orig(id);
+  $('lbcap').textContent=`${id} · ${title(r)}${P.d[r]?' · '+P.d[r]:''}`;
   li.crossOrigin='anonymous';li.referrerPolicy='no-referrer';srcBest=large(id);li.src=large(id);note('טוען את המקור המלא…');
   li.onerror=()=>{if(lbr===r){note('שרת הארכיון לא זמין כרגע (אם יש VPN דלוק, כדאי לכבות אותו).')}};
   const full=new Image();full.crossOrigin='anonymous';full.referrerPolicy='no-referrer';
@@ -152,7 +160,7 @@ function openLB(r){lbr=r;const id=P.ids[r];lb.classList.add('on');showEnh=false;
   full.onerror=()=>{if(lbr===r)note('תצוגה גדולה מהארכיון (1400px)')};full.src=orig(id)}
 function closeLB(){lb.classList.remove('on');lbr=-1;li.removeAttribute('src')}
 $('lbx').onclick=closeLB;document.addEventListener('keydown',e=>{if(e.key==='Escape'&&lb.classList.contains('on'))closeLB()});
-$('lbstage').onclick=e=>{if(e.target===li)$('lbstage').classList.toggle('full');else closeLB()};
+$('lbstage').onclick=e=>{if(boxMode)return;if(e.target===li)$('lbstage').classList.toggle('full');else closeLB()};
 const WK=`
 function lanczos(x){if(x===0)return 1;if(x<=-3||x>=3)return 0;const p=Math.PI*x;return 3*Math.sin(p)*Math.sin(p/3)/(p*p)}
 function resize1(src,w,h,nw,ch){ // horizontal pass: (w,h)->(nw,h), ch channels, Float32
@@ -188,7 +196,7 @@ $('enh').onclick=()=>{if(lbr<0)return;const r=lbr;const im=new Image();im.crossO
     worker.onmessage=e=>{if(lbr!==r)return;if(e.data.p!==undefined){note(`משפר… ${Math.round(e.data.p*100)}%`);return}
       const o=document.createElement('canvas');o.width=e.data.nw;o.height=e.data.nh;o.getContext('2d').putImageData(new ImageData(e.data.done,e.data.nw,e.data.nh),0,0);
       o.toBlob(b=>{if(lbr!==r)return;enhURL=URL.createObjectURL(b);showEnh=true;li.src=enhURL;$('cmp').disabled=false;$('cmp').classList.add('on');$('enh').textContent='שופר ✓';
-        $('dle').href=enhURL;$('dle').download=P.ids[r]+'_enhanced.jpg';$('dle').hidden=false;
+        $('dle').hidden=false;
         note(`${scale>1?`הוגדל פי ${scale.toFixed(1)} ל-`:''}${e.data.nw}×${e.data.nh} וחודד · <span id="rule">רק הגדלה וחידוד מתמטיים: שום פרט בתמונה לא נוסף, נמחק או שונה</span>`)},'image/jpeg',.93)};
     worker.postMessage({data,w,h,nw,nh,sig:Math.max(1,scale*0.9),amt:0.7},[data.buffer])}catch(err){note('לא הצלחתי לשפר את התמונה הזאת ('+esc(err.message)+')');$('enh').disabled=false}};
   im.onerror=()=>{note('שרת הארכיון לא זמין כרגע');$('enh').disabled=false};im.src=srcBest};
@@ -202,11 +210,12 @@ function doSearch(){const v=$('q').value.trim();if(v)go({q:v})}
 $('go').onclick=doSearch;$('q').onkeydown=e=>{if(e.key==='Enter')doSearch()};
 $('more').onclick=()=>show(true);
 $('only').onchange=e=>document.body.classList.toggle('only',e.target.checked);
-$('cp').onclick=async e=>{const t=[...sel].join('\n');try{await navigator.clipboard.writeText(t);e.target.textContent='הועתק'}catch(err){prompt('',t)}};
 $('clr').onclick=()=>{sel.clear();document.querySelectorAll('.c input').forEach(b=>b.checked=false);upd()};
 window.addEventListener('hashchange',route);
 Promise.all([get('data/photos.json'),get('data/tags.json'),get('data/words.json')]).then(([p,t,w])=>{P=p;TAGS=t;TAGS.byK={};t.forEach(x=>TAGS.byK[x[3]]=x[0]);WORDS=w;w.forEach((x,i)=>WI.set(x,i));
   $('wl').innerHTML=w.map(x=>`<option value="${esc(x)}">`).join('');
   $('cnt').textContent=`${P.ids.length.toLocaleString()} תמונות`;drawTags();upd();if(location.hash)route()})
  .catch(e=>{$('info').innerHTML=`<span class="err">הנתונים לא נטענו (${esc(e.message)}). נסו לרענן.</span>`});
-</script></body></html>
+</script>
+<div id="job" hidden><span id="jobt"></span><button id="jobstop">עצירה</button></div>
+<script src="cut.js"></script></body></html>
