@@ -161,9 +161,15 @@ async function runCut() {
     note(`${res.w}×${res.h} · רקע שקוף · ${res.label} · <span id="rule">רק הרקע הוסר: החפץ עצמו בדיוק כמו בסריקה</span>`);
   } catch (e) { if (lbr === r) { note('הגזירה נכשלה: ' + esc(e.message)); $('cut').disabled = false; } }
 }
-$('cut').onclick = () => { cutBox = null; runCut(); };
+$('cut').onclick = async () => {                         // without the local tool, the browser model needs a box to be clean
+  cutBox = null;
+  if (await localUp()) return runCut();
+  setBox(true); $('cutagain').textContent = 'גזירה'; $('cutnobox').hidden = false;
+  note('סמנו מסגרת סביב החפץ (גוררים עם העכבר) ואז "גזירה". עם מסגרת התוצאה נקייה הרבה יותר.');
+};
+$('cutnobox').onclick = () => { cutBox = null; runCut(); };
 function setBox(on) {
-  boxMode = on; $('lbstage').classList.toggle('boxing', on); $('lbbox').hidden = true; $('cutagain').hidden = true;
+  boxMode = on; $('lbstage').classList.toggle('boxing', on); $('lbbox').hidden = true; $('cutagain').hidden = true; $('cutnobox').hidden = true; $('cutagain').textContent = 'גזירה שוב';
   if (on) { $('lbstage').classList.remove('cut', 'full'); li.src = srcBest; note('גררו מסגרת סביב החפץ ואז "גזירה שוב"'); }
 }
 $('cutbox').onclick = () => setBox(true);
@@ -174,7 +180,7 @@ $('cutbox').onclick = () => setBox(true);
   w.addEventListener('pointermove', e => { if (!boxMode || !st) return; const p = pt(e); b = [Math.min(st[0], p[0]), Math.min(st[1], p[1]), Math.max(st[0], p[0]), Math.max(st[1], p[1])]; bx.hidden = false; Object.assign(bx.style, { left: b[0] * 100 + '%', top: b[1] * 100 + '%', width: (b[2] - b[0]) * 100 + '%', height: (b[3] - b[1]) * 100 + '%' }); });
   w.addEventListener('pointerup', () => { if (!boxMode) return; st = null; if (b && b[2] - b[0] > 0.02 && b[3] - b[1] > 0.02) { cutBox = b; $('cutagain').hidden = false; } });
 })();
-$('cutagain').onclick = () => runCut();
+$('cutagain').onclick = () => { $('cutnobox').hidden = true; runCut(); };
 $('cutsave').onclick = async () => { if (!cutRes) return; try { note(await saveOne(P.ids[lbr] + '_cutout.png', cutRes.blob)); } catch (e) { if (e.name !== 'AbortError') note('השמירה נכשלה: ' + esc(e.message)); } };
 $('dlo').onclick = async () => { const r = lbr; try { note('מוריד את הסריקה המקורית…'); const b = await origOf(r); note(await saveOne(P.ids[r] + '.jpg', b)); } catch (e) { if (e.name !== 'AbortError') note(esc(e.message)); } };
 $('dle').onclick = async () => { if (!enhURL) return; try { const b = await (await fetch(enhURL)).blob(); note(await saveOne(P.ids[lbr] + '_enhanced.jpg', b)); } catch (e) { if (e.name !== 'AbortError') note('השמירה נכשלה: ' + esc(e.message)); } };
@@ -185,21 +191,21 @@ function job(t) { $('job').hidden = !t; $('jobt').innerHTML = t || ''; }
 $('jobstop').onclick = () => { stop = true; };
 async function batch(kind) {
   const ids = [...sel]; if (!ids.length) { job('לא נבחרו תמונות. סמנו תמונות בתיבה שבפינה שלהן.'); setTimeout(() => job(''), 4000); return; }
-  stop = false; let dir = null, zip = null, ok = 0; const bad = [];
+  stop = false; let dir = null, zip = null, ok = 0, weak = false; const bad = [];
   try { if (canPickDir) dir = await ensureDir(); else zip = await loadZip(); } catch (e) { if (e.name !== 'AbortError') job(esc(e.message)); else job(''); return; }
   for (let k = 0; k < ids.length && !stop; k++) {
     const id = ids[k], head = `${kind === 'cut' ? 'גוזר' : 'מוריד'} ${k + 1} מתוך ${ids.length}`;
     try {
       job(`${head} · מוריד את הסריקה המקורית…`);
       let blob = await fetchOrig(id), name = id + '.jpg';
-      if (kind === 'cut') { blob = (await cutout(blob, null, t => job(`${head} · ${t}`))).blob; name = id + '_cutout.png'; }
+      if (kind === 'cut') { const c = await cutout(blob, null, t => job(`${head} · ${t}`)); blob = c.blob; name = id + '_cutout.png'; if (c.label !== 'BiRefNet, בכלי שבמחשב') weak = true; }
       if (dir) await writeTo(dir, name, blob); else zip.file(name, blob);
       ok++;
     } catch (e) { bad.push(id); }
   }
   let where = dir ? `בתיקייה "${esc(dir.name)}"` : '';
   if (zip && ok) { job('אורז קובץ ZIP…'); const z = await zip.generateAsync({ type: 'blob' }); plainDownload(kind === 'cut' ? 'brenner_cutouts.zip' : 'brenner_originals.zip', z); where = 'בקובץ ZIP בתיקיית ההורדות'; }
-  job(`${stop ? 'נעצר. ' : ''}נשמרו ${ok} קבצים ${where}${bad.length ? ` · ${bad.length} לא הצליחו: ${bad.join(', ')}` : ''} <button onclick="job('')">סגירה</button>`);
+  job(`${stop ? 'נעצר. ' : ''}נשמרו ${ok} קבצים ${where}${bad.length ? ` · ${bad.length} לא הצליחו: ${bad.join(', ')}` : ''}${weak ? ' · בחלק מהגזירות אולי נשאר רקע: פתחו את התמונה וסמנו את החפץ' : ''} <button onclick="job('')">סגירה</button>`);
 }
 $('dlsel').onclick = () => batch('orig');
 $('cutsel').onclick = () => batch('cut');
