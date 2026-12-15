@@ -109,7 +109,7 @@ function cell(r,k){
 function bindCell(d,r){const id=P.ids[r], b=d.querySelector('input');b.onchange=()=>{b.checked?sel.add(id):sel.delete(id);upd()};
   d.querySelectorAll('.f,.z,.fb').forEach(e=>e.onclick=()=>openLB(r));d.querySelector('.lk').onclick=()=>go({sim:id});const m=d.querySelector('.scn');if(m)m.onclick=()=>go({scene:id})}
 // ---------- same scene: near-identical shots (data/scenes.json, built by _work/scene_groups.py) are shown once ----------
-let GRP=null,SCN=[],hidden=0;
+let GRP=null,SCN=[],hidden=0;   // tags.json counts are per scene too (_work/scene_groups.py)
 function setScenes(G){SCN=G;GRP=new Int32Array(P.ids.length).fill(-1);G.forEach((g,i)=>g.forEach(r=>GRP[r]=i))}
 function more(r){const g=GRP&&GRP[r]>=0?SCN[GRP[r]]:null;return g&&cur&&!cur.scene?`<span class="lk scn">${g.length===2?'+ צילום נוסף של אותה סצנה':`+${g.length-1} צילומים נוספים של אותה סצנה`}</span>`:''}
 // one photo per scene; on tag pages the one where the detector sees the object best (confidence + size of its box)
@@ -141,7 +141,7 @@ async function go(q,push=true){
   document.querySelectorAll('aside a').forEach(a=>a.classList.toggle('on',a.dataset.t===q.tag));
   try{
   if(q.tag){const t=TAGS.find(x=>x[0]===q.tag);if(!t)throw new Error('אין תגית כזו');$('q').value=q.tag;
-    const L=await get(`data/tag/${t[3]}.json`);let nd=0;list=L.map((x,j)=>{if(x[2])nd++;return{r:x[0],k:j+1,s:x[1],b:x[2]}});
+    const L=await get(`data/tag/${t[3]}.json`);list=dedupe(L.map((x,j)=>({r:x[0],k:j+1,s:x[1],b:x[2]})),true);const nd=list.filter(x=>x.b).length;
     $('info').innerHTML=`תגית: <b>${esc(q.tag)}</b> · ${t[1].toLocaleString()} תמונות`+`<small>${nd?`${nd.toLocaleString()} תמונות שבהן הגלאי סימן את החפץ מופיעות קודם, עם חיתוך מוגדל. `:''}הגלאי עבר על ${P.checked.toLocaleString()} מתוך ${P.ids.length.toLocaleString()} תמונות.</small>`}
   else if(q.scene){const r=P.ids.indexOf(q.scene);if(r<0)throw new Error('התמונה לא נמצאה');const g=GRP&&GRP[r]>=0?SCN[GRP[r]]:[r];
     list=g.map((x,j)=>({r:x,k:j+1}));$('info').innerHTML=`${g.length} צילומים של אותה סצנה: <b>${esc(title(r))}</b>`}
@@ -156,7 +156,7 @@ async function go(q,push=true){
     const seen=new Set(rows);list=rows.map((r,j)=>({r,k:j+1}));
     const tr=textRows(v).filter(r=>!seen.has(r));if(tr.length){list.push({sub:`תמונות שבכותרת שלהן מופיע "${v}"`});tr.forEach((r,j)=>list.push({r,k:j+1}))}
     $('info').innerHTML=`חיפוש: <b>${esc(q.q)}</b>${he&&!how?' ('+esc(v)+')':''}${esc(how)}`+(list.length?'':`<small>לא נמצאו תוצאות. נסו מילה אחרת באנגלית, או בחרו תגית מהרשימה.</small>`)+(w||!rows.length?'':`<small>החיפוש המדויק עובד על ${WORDS.length.toLocaleString()} מילים (ההצעות שנפתחות בזמן ההקלדה). ביטוי חופשי מחולק למילים שמוכרות לו.</small>`)}
-  if(!q.scene){list=dedupe(list,!!q.tag);if(hidden)$('info').insertAdjacentHTML('beforeend',`<small>${hidden.toLocaleString()} צילומים כמעט זהים של אותה סצנה הוסתרו: מכל סצנה מוצגת תמונה אחת${q.tag?', זו שבה החפץ הכי גלוי':''}. ליד התמונה: "+ צילומים נוספים של אותה סצנה".</small>`)}
+  if(!q.scene){if(!q.tag)list=dedupe(list,false);if(hidden)$('info').insertAdjacentHTML('beforeend',`<small>${hidden.toLocaleString()} צילומים כמעט זהים של אותה סצנה הוסתרו: מכל סצנה מוצגת תמונה אחת${q.tag?', זו שבה החפץ הכי גלוי':''}. ליד התמונה: "+ צילומים נוספים של אותה סצנה".</small>`)}
   show()}catch(e){g.innerHTML=`<div class="err">משהו לא נטען (${esc(e.message)}). נסו לרענן את הדף.</div>`}}
 function route(){const h=decodeURIComponent(location.hash.slice(1));const m=h.match(/^(tag|sim|scene|q)=(.+)$/);if(m)go({[m[1]]:m[2]},false)}
 // ---------- large view + safe enhancement ----------
