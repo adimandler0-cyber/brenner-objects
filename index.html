@@ -104,15 +104,26 @@ function cell(r,k){
   const id=P.ids[r], d=document.createElement('div');d.className='c';
   d.innerHTML=`<input type="checkbox" aria-label="בחירה"${sel.has(id)?' checked':''}><div class="f"><img loading="lazy" referrerpolicy="no-referrer" src="${small(id)}" alt=""></div>
   <span>${k}. ${esc(title(r))}${P.d[r]?' ('+esc(P.d[r])+')':''}</span><span class="tg">${rowTags(r).map(t=>`<a data-t="${esc(t)}">${esc(t)}</a>`).join(' · ')}</span>
-  <span class="lk">עוד כמו זו ←</span>`;
+  <span class="lk">עוד כמו זו ←</span>${more(r)}`;
   bindCell(d,r);d.querySelectorAll('.tg a').forEach(a=>a.onclick=()=>go({tag:a.dataset.t}));return d}
 function bindCell(d,r){const id=P.ids[r], b=d.querySelector('input');b.onchange=()=>{b.checked?sel.add(id):sel.delete(id);upd()};
-  d.querySelectorAll('.f,.z,.fb').forEach(e=>e.onclick=()=>openLB(r));d.querySelector('.lk').onclick=()=>go({sim:id})}
+  d.querySelectorAll('.f,.z,.fb').forEach(e=>e.onclick=()=>openLB(r));d.querySelector('.lk').onclick=()=>go({sim:id});const m=d.querySelector('.scn');if(m)m.onclick=()=>go({scene:id})}
+// ---------- same scene: near-identical shots (data/scenes.json, built by _work/scene_groups.py) are shown once ----------
+let GRP=null,SCN=[],hidden=0;
+function setScenes(G){SCN=G;GRP=new Int32Array(P.ids.length).fill(-1);G.forEach((g,i)=>g.forEach(r=>GRP[r]=i))}
+function more(r){const g=GRP&&GRP[r]>=0?SCN[GRP[r]]:null;return g&&cur&&!cur.scene?`<span class="lk scn">${g.length===2?'+ צילום נוסף של אותה סצנה':`+${g.length-1} צילומים נוספים של אותה סצנה`}</span>`:''}
+// one photo per scene; on tag pages the one where the detector sees the object best (confidence + size of its box)
+function vis(x){return x.b?x.s+0.6*Math.sqrt(x.b[2]*x.b[3]):-1}
+function dedupe(L,byVis){if(!GRP)return L;const out=[],at=new Map();hidden=0;
+  for(const x of L){if(x.sub){out.push(x);continue}const g=GRP[x.r];if(g<0){out.push(x);continue}
+    if(!at.has(g)){at.set(g,out.length);out.push(x);continue}hidden++;
+    const j=at.get(g);if(byVis&&vis(x)>vis(out[j]))out[j]=x}
+  let k=0;for(const x of out){if(x.sub){k=0;continue}if(x.k!=='★')x.k=++k}return out}
 function cropCanvas(src,b,cv){const im=new Image();im.referrerPolicy='no-referrer';im.crossOrigin='anonymous';im.onload=()=>{const W=im.naturalWidth,H=im.naturalHeight;let [x,y,w,h]=b;let s=Math.max(w*W,h*H)*1.9+12;const cx=(x+w/2)*W,cy=(y+h/2)*H;let sw=Math.min(W,s*4/3),sh=Math.min(H,s);let l=Math.min(Math.max(cx-sw/2,0),W-sw),t=Math.min(Math.max(cy-sh/2,0),H-sh);cv.width=640;cv.height=480;const c=cv.getContext('2d');c.fillStyle='#111';c.fillRect(0,0,640,480);c.imageSmoothingQuality='high';const k=Math.min(640/sw,480/sh);c.drawImage(im,l,t,sw,sh,(640-sw*k)/2,(480-sh*k)/2,sw*k,sh*k)};im.src=src}
 function dcell(r,k,sc,b){
   const id=P.ids[r], d=document.createElement('div');d.className='c';
   d.innerHTML=`<input type="checkbox" aria-label="בחירה"${sel.has(id)?' checked':''}><div class="z"><canvas></canvas></div><div class="fb"><img loading="lazy" referrerpolicy="no-referrer" src="${small(id)}" alt=""><i style="left:${b[0]*100}%;top:${b[1]*100}%;width:${b[2]*100}%;height:${b[3]*100}%"></i></div>
-  <span>${k}. ${esc(title(r))}${P.d[r]?' ('+esc(P.d[r])+')':''}</span><span class="sc">גלאי: ${sc.toFixed(2)}</span><span class="lk">עוד כמו זו ←</span>`;
+  <span>${k}. ${esc(title(r))}${P.d[r]?' ('+esc(P.d[r])+')':''}</span><span class="sc">גלאי: ${sc.toFixed(2)}</span><span class="lk">עוד כמו זו ←</span>${more(r)}`;
   const cv=d.querySelector('canvas'), io=new IntersectionObserver(es=>{if(es[0].isIntersecting){io.disconnect();cropCanvas(large(id),b,cv)}},{rootMargin:'600px'});io.observe(cv);
   bindCell(d,r);return d}
 function show(more){const N=60, part=list.slice(off,off+N);
@@ -125,13 +136,15 @@ function textRows(v){const words=v.split(' ').filter(x=>x.length>2);if(!words.le
   const T=P.titles.map(t=>t.toLowerCase());const ok=new Set();T.forEach((t,k)=>{if(words.every(w=>t.includes(w)))ok.add(k)});
   if(!ok.size)return[];for(let r=0;r<P.ids.length&&out.length<600;r++)if(ok.has(P.t[r]))out.push(r);return out}
 async function go(q,push=true){
-  if(push){const h=q.tag?'tag='+q.tag:q.sim?'sim='+q.sim:'q='+q.q;history.pushState(null,'','#'+encodeURIComponent(h))}
+  if(push){const h=q.tag?'tag='+q.tag:q.sim?'sim='+q.sim:q.scene?'scene='+q.scene:'q='+q.q;history.pushState(null,'','#'+encodeURIComponent(h))}
   cur=q;off=0;list=[];g.innerHTML='';window.scrollTo(0,0);document.body.classList.remove('tags');
   document.querySelectorAll('aside a').forEach(a=>a.classList.toggle('on',a.dataset.t===q.tag));
   try{
   if(q.tag){const t=TAGS.find(x=>x[0]===q.tag);if(!t)throw new Error('אין תגית כזו');$('q').value=q.tag;
     const L=await get(`data/tag/${t[3]}.json`);let nd=0;list=L.map((x,j)=>{if(x[2])nd++;return{r:x[0],k:j+1,s:x[1],b:x[2]}});
     $('info').innerHTML=`תגית: <b>${esc(q.tag)}</b> · ${t[1].toLocaleString()} תמונות`+`<small>${nd?`${nd.toLocaleString()} תמונות שבהן הגלאי סימן את החפץ מופיעות קודם, עם חיתוך מוגדל. `:''}הגלאי עבר על ${P.checked.toLocaleString()} מתוך ${P.ids.length.toLocaleString()} תמונות.</small>`}
+  else if(q.scene){const r=P.ids.indexOf(q.scene);if(r<0)throw new Error('התמונה לא נמצאה');const g=GRP&&GRP[r]>=0?SCN[GRP[r]]:[r];
+    list=g.map((x,j)=>({r:x,k:j+1}));$('info').innerHTML=`${g.length} צילומים של אותה סצנה: <b>${esc(title(r))}</b>`}
   else if(q.sim){const r=P.ids.indexOf(q.sim);if(r<0)throw new Error('התמונה לא נמצאה');const S=await get(`data/sim/${Math.floor(r/1000)}.json`);
     list=[{r,k:'★'},...S[r%1000].map((x,j)=>({r:x,k:j+1}))];$('info').innerHTML=`תמונות דומות ל: <b>${esc(title(r))}</b>`}
   else{let v=q.q.trim(),he='';if(/[֐-׿]/.test(v)){he=v;v=HE[v.trim()]||HE[v.trim().replace(/^ה/,'')]||v}$('q').value=q.q;v=norm(v);
@@ -143,8 +156,9 @@ async function go(q,push=true){
     const seen=new Set(rows);list=rows.map((r,j)=>({r,k:j+1}));
     const tr=textRows(v).filter(r=>!seen.has(r));if(tr.length){list.push({sub:`תמונות שבכותרת שלהן מופיע "${v}"`});tr.forEach((r,j)=>list.push({r,k:j+1}))}
     $('info').innerHTML=`חיפוש: <b>${esc(q.q)}</b>${he&&!how?' ('+esc(v)+')':''}${esc(how)}`+(list.length?'':`<small>לא נמצאו תוצאות. נסו מילה אחרת באנגלית, או בחרו תגית מהרשימה.</small>`)+(w||!rows.length?'':`<small>החיפוש המדויק עובד על ${WORDS.length.toLocaleString()} מילים (ההצעות שנפתחות בזמן ההקלדה). ביטוי חופשי מחולק למילים שמוכרות לו.</small>`)}
+  if(!q.scene){list=dedupe(list,!!q.tag);if(hidden)$('info').insertAdjacentHTML('beforeend',`<small>${hidden.toLocaleString()} צילומים כמעט זהים של אותה סצנה הוסתרו: מכל סצנה מוצגת תמונה אחת${q.tag?', זו שבה החפץ הכי גלוי':''}. ליד התמונה: "+ צילומים נוספים של אותה סצנה".</small>`)}
   show()}catch(e){g.innerHTML=`<div class="err">משהו לא נטען (${esc(e.message)}). נסו לרענן את הדף.</div>`}}
-function route(){const h=decodeURIComponent(location.hash.slice(1));const m=h.match(/^(tag|sim|q)=(.+)$/);if(m)go({[m[1]]:m[2]},false)}
+function route(){const h=decodeURIComponent(location.hash.slice(1));const m=h.match(/^(tag|sim|scene|q)=(.+)$/);if(m)go({[m[1]]:m[2]},false)}
 // ---------- large view + safe enhancement ----------
 // RULE for "upscale + sharpen": only fixed math filters (Lanczos resampling + unsharp mask on brightness).
 // No AI and no generative step: nothing is added, removed, redrawn or moved. Faces, bodies, hands and every
@@ -213,7 +227,7 @@ $('more').onclick=()=>show(true);
 $('only').onchange=e=>document.body.classList.toggle('only',e.target.checked);
 $('clr').onclick=()=>{sel.clear();document.querySelectorAll('.c input').forEach(b=>b.checked=false);upd()};
 window.addEventListener('hashchange',route);
-Promise.all([get('data/photos.json'),get('data/tags.json'),get('data/words.json')]).then(([p,t,w])=>{P=p;TAGS=t;TAGS.byK={};t.forEach(x=>TAGS.byK[x[3]]=x[0]);WORDS=w;w.forEach((x,i)=>WI.set(x,i));
+Promise.all([get('data/photos.json'),get('data/tags.json'),get('data/words.json'),get('data/scenes.json').catch(()=>[])]).then(([p,t,w,sc])=>{P=p;setScenes(sc);TAGS=t;TAGS.byK={};t.forEach(x=>TAGS.byK[x[3]]=x[0]);WORDS=w;w.forEach((x,i)=>WI.set(x,i));
   $('wl').innerHTML=w.map(x=>`<option value="${esc(x)}">`).join('');
   $('cnt').textContent=`${P.ids.length.toLocaleString()} תמונות`;drawTags();upd();if(location.hash)route()})
  .catch(e=>{$('info').innerHTML=`<span class="err">הנתונים לא נטענו (${esc(e.message)}). נסו לרענן.</span>`});
